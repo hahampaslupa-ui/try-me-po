@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Prank Page</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+        background: black;
+        color: white;
+        font-family: 'Courier New', Courier, monospace;
+    }
+    #player {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -1;
+    }
+    #text {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 24px;
+        white-space: pre;
+        text-align: center;
+    }
+    canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1;
+        pointer-events: none;
+    }
+</style>
+</head>
+<body>
+<div id="player"></div>
+<div id="text"></div>
+<canvas id="sparkle"></canvas>
+
+<script>
+    // Load YouTube API
+    var tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.body.appendChild(tag);
+
+    var player;
+    function onYouTubeIframeAPIReady() {
+        player = new YT.Player('player', {
+            videoId: '8G8oRulwm20',
+            playerVars: {
+                autoplay: 1,
+                loop: 1,
+                playlist: '8G8oRulwm20',
+                controls: 0,
+                modestbranding: 1,
+                fs: 0,
+                rel: 0
+            },
+            events: {
+                'onReady': function(e) {
+                    e.target.setVolume(100);
+                    e.target.playVideo();
+                }
+            }
+        });
+    }
+
+    // Typing effect text
+    const messages = [
+        "WARNING: This video contains explicit content.",
+        "Viewer discretion is advised.",
+        "Loading..."
+    ];
+    let textDiv = document.getElementById('text');
+    let msgIndex = 0, charIndex = 0;
+    function typeText() {
+        if (msgIndex < messages.length) {
+            if (charIndex < messages[msgIndex].length) {
+                textDiv.textContent += messages[msgIndex].charAt(charIndex);
+                charIndex++;
+                setTimeout(typeText, 50);
+            } else {
+                textDiv.textContent += "\n";
+                msgIndex++;
+                charIndex = 0;
+                setTimeout(typeText, 800);
+            }
+        }
+    }
+    typeText();
+
+    // Sparkle effect
+    const canvas = document.getElementById('sparkle');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const particles = [];
+    document.addEventListener('mousemove', e => {
+        for (let i = 0; i < 5; i++) {
+            particles.push({
+                x: e.clientX,
+                y: e.clientY,
+                dx: (Math.random() - 0.5) * 2,
+                dy: (Math.random() - 0.5) * 2,
+                life: 50
+            });
+        }
+    });
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+            let p = particles[i];
+            p.x += p.dx;
+            p.y += p.dy;
+            p.life--;
+            ctx.fillStyle = "rgba(255,255,255," + p.life/50 + ")";
+            ctx.fillRect(p.x, p.y, 2, 2);
+            if (p.life <= 0) particles.splice(i, 1);
+        }
+        requestAnimationFrame(animate);
+    }
+    animate();
+</script>
+</body>
+</html>
